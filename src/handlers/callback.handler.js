@@ -1,0 +1,176 @@
+import { InlineKeyboard, InputFile } from "grammy";
+import path from "node:path";
+
+import { mainKeyboard } from "../keyboards/main.keyboard.js";
+import { questionsKeyboard } from "../keyboards/questions.keyboard.js";
+import { afterFileKeyboard } from "../keyboards/afterFile.keyboard.js";
+import { checkSubscription } from "../utils/checkSubscription.js";
+import { materialsKeyboard } from "../keyboards/materials.keyboard.js";
+import { afterMaterialsKeyboard } from "../keyboards/afterMaterials.keyboard.js";
+
+export function registerCallbackHandler(bot) {
+  // ==========================
+  // Проверка подписки
+  // ==========================
+  bot.callbackQuery("check_sub", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    const subscribed = await checkSubscription(ctx);
+
+    if (!subscribed) {
+      const keyboard = new InlineKeyboard()
+        .url("📢 Подписаться", "https://t.me/vladprohorov_web")
+        .row()
+        .text("✅ Проверить подписку", "check_sub");
+
+      return await ctx.reply(
+        `❌ Вы еще не подписаны на канал.
+
+Подпишитесь и снова нажмите «Проверить подписку».`,
+        {
+          reply_markup: keyboard,
+        },
+      );
+    }
+
+    await ctx.reply("✅ Подписка подтверждена!\n\n👇 Выберите раздел:", {
+      reply_markup: mainKeyboard,
+    });
+  });
+
+  // ==========================
+  // Главное меню -> Вопросы
+  // ==========================
+  bot.callbackQuery("questions", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    await ctx.editMessageText(
+      `🎯 Вопросы к собеседованию
+
+Выберите материал для изучения 👇`,
+      {
+        reply_markup: questionsKeyboard,
+      },
+    );
+  });
+
+  // ==========================
+  // Назад в главное меню
+  // ==========================
+  bot.callbackQuery("back", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    await ctx.editMessageText("👇 Выберите раздел:", {
+      reply_markup: mainKeyboard,
+    });
+  });
+
+  // ==========================
+  // JavaScript
+  // ==========================
+  bot.callbackQuery("file_junior", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    const filePath = path.resolve("materials/questions/75+_questions.pdf");
+
+    await ctx.reply(
+      `<b>📄 75+ вопросов для Junior Frontend Developer</b>
+
+Внутри файла собраны самые популярные вопросы по:
+
+• JavaScript
+• Браузер и сети
+• Архитектура и подходы
+• React
+• TypeScript
+• Computer Science
+• Фреймворки и рендеринг
+• Процессы разработки
+
+<b>💡 Рекомендация:</b>
+
+Не спешите сразу искать ответы. Попробуйте самостоятельно ответить на каждый вопрос, а затем проверьте свои знания по документации или на практике.`,
+      {
+        parse_mode: "HTML",
+      },
+    );
+
+    await ctx.replyWithDocument(new InputFile(filePath), {
+      caption: "📄 75+ вопросов для Junior Frontend Developer",
+    });
+
+    await ctx.reply(
+      `✅ Материал отправлен.
+
+Удачи в подготовке! 🚀`,
+      {
+        reply_markup: afterFileKeyboard,
+      },
+    );
+  });
+
+  // ==========================
+  // Пока нет материалов
+  // ==========================
+  bot.callbackQuery("tasks", async (ctx) => {
+    await ctx.answerCallbackQuery({
+      text: "Раздел скоро появится 🚀",
+      show_alert: true,
+    });
+  });
+
+  bot.callbackQuery("cheatsheets", async (ctx) => {
+    await ctx.answerCallbackQuery({
+      text: "Раздел скоро появится 🚀",
+      show_alert: true,
+    });
+  });
+
+  bot.callbackQuery("useful", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    await ctx.editMessageText(
+      `📚 Полезные материалы
+
+Выберите интересующий материал 👇`,
+      {
+        reply_markup: materialsKeyboard,
+      },
+    );
+  });
+
+  bot.callbackQuery("roadmap", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    await ctx.reply(
+      `<b>🗺️ Roadmap.sh</b>
+
+Один из лучших бесплатных ресурсов для изучения веб-разработки.
+
+<b>Что есть внутри:</b>
+
+• Frontend
+• Backend
+• Full Stack
+• React
+• Node.js
+• TypeScript
+• PostgreSQL
+• Docker
+• Git
+• DevOps
+• System Design
+
+Изучайте темы последовательно и отмечайте уже изученное.
+
+🔗 https://roadmap.sh`,
+      {
+        parse_mode: "HTML",
+      },
+    );
+
+    await ctx.reply("👇 Что хотите сделать дальше?", {
+      reply_markup: afterMaterialsKeyboard,
+    });
+  });
+}

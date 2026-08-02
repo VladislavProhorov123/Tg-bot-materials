@@ -109,6 +109,48 @@ export function registerCallbackHandler(bot) {
     );
   });
 
+  bot.callbackQuery("file_react", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    const filePath = path.resolve("materials/questions/react40+.pdf");
+
+    await ctx.reply(
+      `<b>⚛️ 40+ вопросов по React</b>
+
+Внутри файла собраны популярные вопросы по:
+
+• Основам
+• Virtual DOM
+• Компоненты
+• Props и State
+• Hooks
+• Рендеринг
+• React Router
+• Производительность
+• Безопасность
+
+<b>💡 Рекомендация:</b>
+
+Попробуйте сначала самостоятельно ответить на каждый вопрос, а затем сравните свои знания с документацией и практикой.`,
+      {
+        parse_mode: "HTML",
+      },
+    );
+
+    await ctx.replyWithDocument(new InputFile(filePath), {
+      caption: "⚛️ 40+ вопросов по React",
+    });
+
+    await ctx.reply(
+      `✅ Материал отправлен.
+
+Удачи в подготовке! 🚀`,
+      {
+        reply_markup: afterFileKeyboard,
+      },
+    );
+  });
+
   // ==========================
   // Пока нет материалов
   // ==========================

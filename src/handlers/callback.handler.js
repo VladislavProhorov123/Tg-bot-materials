@@ -7,6 +7,7 @@ import { afterFileKeyboard } from "../keyboards/afterFile.keyboard.js";
 import { checkSubscription } from "../utils/checkSubscription.js";
 import { materialsKeyboard } from "../keyboards/materials.keyboard.js";
 import { afterMaterialsKeyboard } from "../keyboards/afterMaterials.keyboard.js";
+import { tasksKeyboard } from "../keyboards/tasks.keyboard.js";
 
 export function registerCallbackHandler(bot) {
   // ==========================
@@ -50,6 +51,58 @@ export function registerCallbackHandler(bot) {
 Выберите материал для изучения 👇`,
       {
         reply_markup: questionsKeyboard,
+      },
+    );
+  });
+
+  bot.callbackQuery("tasks", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    await ctx.editMessageText(
+      `💻 Практические задачи
+
+Выберите материал для изучения 👇`,
+      {
+        reply_markup: tasksKeyboard,
+      },
+    );
+  });
+
+  bot.callbackQuery("file_tasks_js", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    const filePath = path.resolve("materials/questions/js20.pdf");
+
+    await ctx.reply(
+      `<b>💻 20 задач по JavaScript для Junior Developer</b>
+
+Внутри файла собраны популярные задачи такие как:
+
+• FizzBazz
+• Palindrome
+• Reverse String
+• Max/Min Number
+• Find Average
+• И многое другое
+
+<b>💡 Рекомендация:</b>
+
+Решайте каждую задачу самостоятельно. Если не получилось — разберите решение и попробуйте написать его заново без подсказок.`,
+      {
+        parse_mode: "HTML",
+      },
+    );
+
+    await ctx.replyWithDocument(new InputFile(filePath), {
+      caption: "💻 20 задач по JavaScript",
+    });
+
+    await ctx.reply(
+      `✅ Материал отправлен.
+
+Удачи в решении задач! 🚀`,
+      {
+        reply_markup: afterFileKeyboard,
       },
     );
   });

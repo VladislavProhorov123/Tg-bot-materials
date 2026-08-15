@@ -266,13 +266,7 @@ export function registerCallbackHandler(bot) {
   // ==========================
   // Пока нет материалов
   // ==========================
-  bot.callbackQuery("tasks", async (ctx) => {
-    await ctx.answerCallbackQuery({
-      text: "Раздел скоро появится 🚀",
-      show_alert: true,
-    });
-  });
-
+  
   bot.callbackQuery("cheatsheets", async (ctx) => {
     await ctx.answerCallbackQuery({
       text: "Раздел скоро появится 🚀",

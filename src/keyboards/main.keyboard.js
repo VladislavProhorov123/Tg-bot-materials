@@ -5,4 +5,6 @@ export const mainKeyboard = new InlineKeyboard()
   .row()
   .text("💻 Задачи", "tasks")
   .row()
+  .text("📘 Гайды", "guides")
+  .row()
   .text("📚 Полезные материалы", "useful");

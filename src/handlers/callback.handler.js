@@ -8,6 +8,7 @@ import { checkSubscription } from "../utils/checkSubscription.js";
 import { materialsKeyboard } from "../keyboards/materials.keyboard.js";
 import { afterMaterialsKeyboard } from "../keyboards/afterMaterials.keyboard.js";
 import { tasksKeyboard } from "../keyboards/tasks.keyboard.js";
+import { guidesKeyboard } from "../keyboards/guides.keyboard.js";
 
 export function registerCallbackHandler(bot) {
   // ==========================
@@ -37,6 +38,64 @@ export function registerCallbackHandler(bot) {
     await ctx.reply("✅ Подписка подтверждена!\n\n👇 Выберите раздел:", {
       reply_markup: mainKeyboard,
     });
+  });
+
+  bot.callbackQuery("guides", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    await ctx.editMessageText(
+      `📘 Гайды
+
+Практические материалы с объяснениями важных тем для Frontend-разработчика.
+
+Выберите гайд 👇`,
+      {
+        reply_markup: guidesKeyboard,
+      },
+    );
+  });
+
+  bot.callbackQuery("guide_mutation", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    const filePath = path.resolve(
+      "materials/questions/methods_js.pdf",
+    );
+
+    await ctx.reply(
+      `<b>📘 Мутирующие и немутирующие методы массивов в JavaScript</b>
+
+В этом гайде разберём:
+
+• Что такое мутирующие методы
+• Что такое немутирующие методы
+• Популярные методы массивов
+• Как работают эти методы
+• Практические примеры
+• Best Practices
+
+В конце вас ждут вопросы для самопроверки.
+
+<b>💡 Рекомендация:</b>
+
+Не просто читайте примеры — попробуйте самостоятельно объяснить, почему конкретный метод мутирует или не мутирует исходный массив.`,
+      {
+        parse_mode: "HTML",
+      },
+    );
+
+    await ctx.replyWithDocument(new InputFile(filePath), {
+      caption: "📘 Мутирующие и немутирующие методы",
+    });
+
+    await ctx.reply(
+      `✅ Гайд отправлен.
+
+Удачи в изучении! 🚀`,
+      {
+        reply_markup: afterFileKeyboard,
+      },
+    );
   });
 
   // ==========================
